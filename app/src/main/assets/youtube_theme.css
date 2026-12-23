@@ -1,0 +1,109 @@
+/* StreamPlay YouTube Mobile Theme & Native Integration CSS */
+
+/* Hide redundant web bottom navigation bar since native BottomNavigationView replaces it */
+ytm-pivot-bar-renderer,
+.pivot-bar-renderer {
+  display: none !important;
+  height: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Remove extra bottom padding reserved for web pivot bar */
+ytm-app {
+  padding-bottom: 0 !important;
+}
+
+/* Hide "Open in YouTube app" banners and promo upsells */
+ytm-app-promo-banner-renderer,
+ytm-mobile-topbar-renderer .open-app-button,
+ytm-mealbar-promo-renderer,
+ytm-banner-promo-renderer,
+ytm-statement-banner-renderer,
+ytm-ad-slot-renderer,
+ytm-promoted-sparkles-web-renderer,
+ytm-companion-slot-renderer,
+ad-slot-renderer {
+  display: none !important;
+}
+
+/* Dark Mode Palette (#0F0F0F background, #212121 cards, #FFFFFF text, #AAAAAA secondary) */
+html.sp-theme-dark,
+html.sp-theme-dark body,
+html.sp-theme-dark ytm-app {
+  background-color: #0F0F0F !important;
+  color: #FFFFFF !important;
+}
+
+html.sp-theme-dark ytm-mobile-topbar-renderer,
+html.sp-theme-dark .mobile-topbar-header,
+html.sp-theme-dark ytm-feed-filter-chip-bar-renderer {
+  background-color: #0F0F0F !important;
+  color: #FFFFFF !important;
+  border-color: #272727 !important;
+}
+
+html.sp-theme-dark ytm-video-with-context-renderer,
+html.sp-theme-dark ytm-rich-item-renderer,
+html.sp-theme-dark ytm-compact-video-renderer,
+html.sp-theme-dark ytm-comment-thread-renderer,
+html.sp-theme-dark ytm-slim-video-information-renderer,
+html.sp-theme-dark ytm-engagement-panel-section-list-renderer {
+  background-color: #0F0F0F !important;
+  color: #FFFFFF !important;
+}
+
+html.sp-theme-dark ytm-chip-cloud-chip-renderer[chip-style="STYLE_DEFAULT"],
+html.sp-theme-dark .chip-container {
+  background-color: #212121 !important;
+  color: #FFFFFF !important;
+}
+
+html.sp-theme-dark .secondary-text,
+html.sp-theme-dark .ytm-badge-and-byline-renderer,
+html.sp-theme-dark .slim-video-information-subtitle {
+  color: #AAAAAA !important;
+}
+
+/* Light Mode Palette (#FFFFFF background, #F2F2F2 cards) */
+html.sp-theme-light,
+html.sp-theme-light body,
+html.sp-theme-light ytm-app {
+  background-color: #FFFFFF !important;
+  color: #0F0F0F !important;
+}
+
+html.sp-theme-light ytm-chip-cloud-chip-renderer[chip-style="STYLE_DEFAULT"],
+html.sp-theme-light .chip-container {
+  background-color: #F2F2F2 !important;
+  color: #0F0F0F !important;
+}
+
+/* Hide Shorts mode */
+html.sp-hide-shorts ytm-reel-shelf-renderer,
+html.sp-hide-shorts ytm-shorts-lockup-view-model {
+  display: none !important;
+}
+
+/* Native Picture-in-Picture Mode: isolate video player edge-to-edge */
+html.sp-pip-mode ytm-mobile-topbar-renderer,
+html.sp-pip-mode ytm-watch-next-secondary-results-renderer,
+html.sp-pip-mode ytm-slim-video-metadata-section-renderer,
+html.sp-pip-mode ytm-item-section-renderer,
+html.sp-pip-mode ytm-engagement-panel-section-list-renderer,
+html.sp-pip-mode .related-chips-slot-wrapper {
+  display: none !important;
+}
+
+html.sp-pip-mode #player-container-id,
+html.sp-pip-mode #movie_player,
+html.sp-pip-mode .html5-video-player,
+html.sp-pip-mode video {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  z-index: 99999 !important;
+  background-color: #000000 !important;
+}

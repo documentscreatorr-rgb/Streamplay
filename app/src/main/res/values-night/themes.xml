@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.StreamPlay" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/yt_red</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/yt_text_primary</item>
+        <item name="colorSurface">@color/yt_surface</item>
+        <item name="colorOnSurface">@color/yt_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/yt_text_secondary</item>
+        <item name="android:colorBackground">@color/yt_background</item>
+        <item name="colorOnBackground">@color/yt_text_primary</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Theme.MyApplication" parent="Theme.StreamPlay" />
+</resources>

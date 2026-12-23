@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="yt_background">#0F0F0F</color>
+    <color name="yt_surface">#212121</color>
+    <color name="yt_surface_elevated">#272727</color>
+    <color name="yt_text_primary">#FFFFFF</color>
+    <color name="yt_text_secondary">#AAAAAA</color>
+    <color name="yt_divider">#2A2A2A</color>
+    <color name="yt_red">#FF0033</color>
+    <color name="yt_red_dark">#CC0029</color>
+    <color name="yt_boost_amber">#FFB300</color>
+    <color name="yt_boost_red">#FF3D00</color>
+    <color name="yt_nav_active">#FFFFFF</color>
+    <color name="yt_nav_inactive">#AAAAAA</color>
+    <color name="yt_nav_indicator">#26FFFFFF</color>
+    <color name="yt_chip_bg">#272727</color>
+    <color name="yt_overlay_scrim">#CC0F0F0F</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

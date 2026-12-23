@@ -1,0 +1,131 @@
+<resources>
+    <string name="app_name">StreamPlay</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_shorts">Shorts</string>
+    <string name="nav_subscriptions">Subscriptions</string>
+    <string name="nav_you">You</string>
+
+    <!-- Top Bar & Search -->
+    <string name="search_hint">Search YouTube</string>
+    <string name="search_cd">Search</string>
+    <string name="settings_cd">Settings</string>
+    <string name="account_cd">Google Account</string>
+    <string name="back_cd">Back</string>
+    <string name="close_cd">Close</string>
+    <string name="erase_search_history">Erase Search History</string>
+    <string name="erase_search_confirm_title">Erase search history?</string>
+    <string name="erase_search_confirm_msg">This clears local search queries, WebView form data, and browser search storage. You can also manage your Google Account YouTube history online.</string>
+    <string name="erase_confirm_btn">Erase</string>
+    <string name="open_google_history_btn">Google History</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="ok">OK</string>
+    <string name="search_history_erased">Search history erased</string>
+    <string name="recent_searches">Recent searches</string>
+
+    <!-- Account & OAuth -->
+    <string name="sign_in">Sign in</string>
+    <string name="signed_in">Signed in</string>
+    <string name="google_sign_in_title">Sign in with Google</string>
+    <string name="google_sign_in_desc">Sign in to access your Subscriptions, Playlists, Likes, History, and YouTube offline downloads.</string>
+    <string name="sign_in_webview">Sign in here</string>
+    <string name="sign_in_custom_tabs">Open Chrome Custom Tabs</string>
+    <string name="disallowed_ua_banner">Google blocked embedded sign-in. Continue in Chrome Custom Tabs.</string>
+
+    <!-- Player Controls: Zoom, Volume Boost, PiP, Download -->
+    <string name="zoom_fit">Fit</string>
+    <string name="zoom_fill">Fill</string>
+    <string name="zoom_reset">Reset</string>
+    <string name="zoom_percent_format">%1$d%%</string>
+    <string name="volume_boost_format">Vol %1$d%%</string>
+    <string name="volume_boost_zone">Boost Zone (100%–200%)</string>
+    <string name="pip_action_rewind">Rewind 10s</string>
+    <string name="pip_action_play">Play</string>
+    <string name="pip_action_pause">Pause</string>
+    <string name="pip_action_forward">Forward 10s</string>
+    <string name="enter_pip">PiP</string>
+    <string name="download_video">Download</string>
+    <string name="mini_player_expand_cd">Expand video</string>
+    <string name="mini_player_play_pause_cd">Play or pause</string>
+
+    <!-- Watch Download Dialog & Downloads Screen -->
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_channel_name">Offline Downloads</string>
+    <string name="downloads_channel_desc">Progress for authorized offline video downloads</string>
+    <string name="download_progress_format">Downloading (%1$d%%)</string>
+    <string name="download_sign_in_required">Sign in with your Google Account to save videos for offline viewing.</string>
+    <string name="download_options_title">Offline Download</string>
+    <string name="download_native_yt_btn">YouTube Native Offline</string>
+    <string name="download_native_desc">Uses YouTube\'s built-in offline button for your signed-in account or Premium entitlement.</string>
+    <string name="download_manager_btn">Native Download Queue</string>
+    <string name="download_direct_url_hint">Authorized non-DRM MP4/WebM URL (optional)</string>
+    <string name="download_wifi_only">Wi-Fi only</string>
+    <string name="download_quality">Quality</string>
+    <string name="download_waiting_wifi">Paused — waiting for Wi-Fi connection</string>
+    <string name="download_requires_direct_stream">Stream uses protected/segmented playback. Use YouTube Native Offline for signed-in accounts.</string>
+    <string name="download_empty">No offline downloads yet</string>
+    <string name="download_empty_sub">Videos queued from the watch bar or authorized URLs appear here.</string>
+    <string name="download_add_url">Add URL</string>
+    <string name="download_storage_format">Storage used: %1$s</string>
+    <string name="download_pause">Pause</string>
+    <string name="download_resume">Resume</string>
+    <string name="download_delete">Delete</string>
+
+    <!-- You Tab Quick Strip -->
+    <string name="you_downloads">Downloads</string>
+    <string name="you_history">History</string>
+    <string name="you_playlists">Playlists</string>
+    <string name="you_settings">Settings</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_theme">Appearance</string>
+    <string name="settings_autoplay">Auto-play next video</string>
+    <string name="settings_autoplay_sub">Automatically play suggested videos</string>
+    <string name="settings_default_quality">Default video quality</string>
+    <string name="settings_playback_speed">Default playback speed</string>
+
+    <string name="settings_section_customization">Customization</string>
+    <string name="settings_hide_shorts">Hide Shorts</string>
+    <string name="settings_hide_shorts_sub">Hide Shorts tab, shelves, and redirect /shorts/ links</string>
+    <string name="settings_subs_center">Subscriptions in center nav</string>
+    <string name="settings_subs_center_sub">Place Subscriptions in the center slot instead of Create (+)</string>
+
+    <string name="settings_section_player">Player</string>
+    <string name="settings_default_zoom">Default zoom mode</string>
+    <string name="settings_max_zoom">Maximum pinch zoom</string>
+    <string name="settings_volume_boost">Default volume boost</string>
+    <string name="settings_auto_pip">Auto Picture-in-Picture</string>
+    <string name="settings_auto_pip_sub">Enter PiP automatically when pressing Home while playing</string>
+
+    <string name="settings_section_adblock">Ad Blocking</string>
+    <string name="settings_adblock_toggle">Ad &amp; tracker blocker</string>
+    <string name="settings_adblock_sub">Block ad requests and telemetry (%1$d blocked)</string>
+    <string name="settings_cosmetic_filter">Cosmetic filtering</string>
+    <string name="settings_cosmetic_filter_sub">Collapse sponsored banners, promos, and skip video ads</string>
+    <string name="settings_custom_rules">Custom block rules</string>
+    <string name="settings_custom_rules_sub">Add custom domains or /regex/ patterns</string>
+
+    <string name="settings_section_downloads">Downloads</string>
+    <string name="settings_dl_quality">Download quality</string>
+    <string name="settings_dl_wifi">Download over Wi-Fi only</string>
+    <string name="settings_dl_wifi_sub">Pause cellular downloads automatically</string>
+    <string name="settings_dl_manage">Manage downloads &amp; storage</string>
+
+    <string name="settings_section_privacy">Privacy &amp; History</string>
+    <string name="settings_erase_search">Erase Search History</string>
+    <string name="settings_erase_search_sub">Clear local queries, WebView form data, and search storage</string>
+    <string name="settings_clear_cache">Clear cache &amp; cookies</string>
+    <string name="settings_clear_cache_sub">Free WebView cache or sign out of Google sessions</string>
+    <string name="settings_google_history">Google Account YouTube History</string>
+    <string name="settings_google_history_sub">Manage server-side YouTube search &amp; watch history</string>
+
+    <string name="settings_section_yt_native">YouTube Native Settings</string>
+    <string name="settings_yt_account">YouTube Account &amp; Preferences</string>
+    <string name="settings_yt_account_sub">Open m.youtube.com/account inside the player</string>
+    <string name="settings_yt_web_prefs">YouTube Playback &amp; Privacy Web Settings</string>
+    <string name="settings_yt_web_prefs_sub">Open YouTube mobile site settings</string>
+</resources>

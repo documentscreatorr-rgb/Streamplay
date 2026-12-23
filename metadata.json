@@ -1,0 +1,6 @@
+{
+  "name": "StreamPlay",
+  "description": "Native Android YouTube web client with Picture-in-Picture, ad blocking, 300% zoom, 200% volume boost, and YouTube-style settings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
