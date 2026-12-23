@@ -1,5 +1,32 @@
 /* StreamPlay YouTube Mobile Theme & Native Integration CSS */
 
+/* Hide YouTube's web top bar & YouTube logo so native StreamPlay header is the sole header */
+ytm-mobile-topbar-renderer,
+.mobile-topbar-header,
+ytm-home-logo,
+a#header-logo,
+header.mobile-topbar-header {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Remove top gap left by hidden web header */
+ytm-app,
+.page-container,
+ytm-browse,
+ytm-search {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+ytm-feed-filter-chip-bar-renderer,
+.chip-bar-wrapper {
+  top: 0 !important;
+  position: sticky !important;
+}
+
 /* Hide redundant web bottom navigation bar since native BottomNavigationView replaces it */
 ytm-pivot-bar-renderer,
 .pivot-bar-renderer {
@@ -34,8 +61,6 @@ html.sp-theme-dark ytm-app {
   color: #FFFFFF !important;
 }
 
-html.sp-theme-dark ytm-mobile-topbar-renderer,
-html.sp-theme-dark .mobile-topbar-header,
 html.sp-theme-dark ytm-feed-filter-chip-bar-renderer {
   background-color: #0F0F0F !important;
   color: #FFFFFF !important;

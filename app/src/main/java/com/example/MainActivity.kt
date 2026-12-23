@@ -17,7 +17,11 @@ import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.Rational
+import android.view.Gravity
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
@@ -35,6 +39,7 @@ import android.webkit.WebViewClient
 import android.webkit.WebViewDatabase
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -48,10 +53,19 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.lifecycle.lifecycleScope
 import com.example.databinding.ActivityMainBinding
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlin.math.abs
 
 class MainActivity : AppCompatActivity() {
@@ -89,8 +103,8 @@ class MainActivity : AppCompatActivity() {
     private var cachedAdblockJs: String? = null
     private var cachedPlayerJs: String? = null
     private var cachedHideShortsJs: String? = null
-
     private var suppressBottomNavCallback = false
+    private var searchSuggestJob: Job? = null
 
     companion object {
         const val EXTRA_LOAD_URL = "extra_load_url"
@@ -221,15 +235,44 @@ class MainActivity : AppCompatActivity() {
         binding.btnSearch.setOnClickListener { openSearchOverlay() }
         binding.btnSearchClose.setOnClickListener { closeSearchOverlay() }
         binding.btnSearchSubmit.setOnClickListener { submitSearchQuery() }
+        binding.btnSearchClear.setOnClickListener {
+            binding.etSearchInput.setText("")
+            binding.searchSuggestionsContainer.removeAllViews()
+            binding.searchSuggestionsContainer.visibility = View.GONE
+        }
 
-        binding.etSearchInput.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+        binding.etSearchInput.setOnEditorActionListener { _, actionId, event ->
+            val isSearchAction = actionId == EditorInfo.IME_ACTION_SEARCH ||
+                actionId == EditorInfo.IME_ACTION_DONE ||
+                actionId == EditorInfo.IME_ACTION_GO ||
+                actionId == EditorInfo.IME_NULL ||
+                (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER)
+            if (isSearchAction) {
                 submitSearchQuery()
                 true
             } else {
                 false
             }
         }
+
+        binding.etSearchInput.setOnKeyListener { _, keyCode, event ->
+            if (keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_UP) {
+                submitSearchQuery()
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.etSearchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val query = s?.toString().orEmpty()
+                binding.btnSearchClear.isVisible = query.isNotEmpty()
+                fetchSearchSuggestions(query)
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
 
         binding.btnEraseSearchHistory.setOnClickListener {
             confirmEraseSearchHistory()
@@ -274,7 +317,9 @@ class MainActivity : AppCompatActivity() {
                 else -> return@setOnItemSelectedListener false
             }
 
-            binding.youQuickStrip.isVisible = (item.itemId == R.id.nav_you)
+            val isYou = (item.itemId == R.id.nav_you)
+            binding.youQuickStrip.isVisible = isYou
+            binding.btnSettings.isVisible = isYou
             if (isWatchPage && currentVideoId.isNotBlank()) {
                 lastMiniPlayerUrl = currentWatchUrl.ifBlank { "https://m.youtube.com/watch?v=$currentVideoId" }
                 lastMiniPlayerTitle = currentVideoTitle.ifBlank { getString(R.string.app_name) }
@@ -344,7 +389,6 @@ class MainActivity : AppCompatActivity() {
         binding.webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
-            databaseEnabled = true
             mediaPlaybackRequiresUserGesture = false
             useWideViewPort = true
             loadWithOverviewMode = true
@@ -359,6 +403,9 @@ class MainActivity : AppCompatActivity() {
         binding.webView.addJavascriptInterface(StreamPlayJsBridge(), "StreamPlayBridge")
 
         binding.swipeRefresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.yt_red))
+        binding.swipeRefresh.setOnChildScrollUpCallback { _, _ ->
+            binding.webView.scrollY > 0 || isWatchPage
+        }
         binding.swipeRefresh.setOnRefreshListener {
             binding.webView.reload()
         }
@@ -467,6 +514,16 @@ class MainActivity : AppCompatActivity() {
             ): Boolean {
                 val url = request?.url?.toString() ?: return false
 
+                if (url.startsWith("intent://", ignoreCase = true) ||
+                    url.startsWith("vnd.youtube:", ignoreCase = true)
+                ) {
+                    val resolved = resolveYouTubeAppIntentUrl(url)
+                    if (resolved != null) {
+                        view?.loadUrl(rewriteShortsIfNeeded(resolved))
+                    }
+                    return true
+                }
+
                 if (url.contains("disallowed_useragent", ignoreCase = true)) {
                     runOnUiThread {
                         binding.oauthFallbackBanner.visibility = View.VISIBLE
@@ -494,6 +551,14 @@ class MainActivity : AppCompatActivity() {
 
                 openCustomTab(url)
                 return true
+            }
+
+            override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+                super.doUpdateVisitedHistory(view, url, isReload)
+                if (url != null) {
+                    updateUrlUiState(url)
+                    syncAllScriptsConfig()
+                }
             }
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
@@ -580,7 +645,11 @@ class MainActivity : AppCompatActivity() {
         val matchingTab = when {
             url.contains("/shorts") && !prefs.hideShorts -> R.id.nav_shorts
             url.contains("/feed/subscriptions") -> R.id.nav_subscriptions
-            url.contains("/feed/library") || url.contains("/feed/history") || url.contains("/feed/playlists") -> R.id.nav_you
+            url.contains("/feed/library") ||
+                url.contains("/feed/history") ||
+                url.contains("/feed/playlists") ||
+                url.contains("/feed/you") ||
+                url.contains("/feed/downloads") -> R.id.nav_you
             url == URL_HOME || url == "https://m.youtube.com" -> R.id.nav_home
             else -> null
         }
@@ -589,9 +658,12 @@ class MainActivity : AppCompatActivity() {
             suppressBottomNavCallback = true
             binding.bottomNav.selectedItemId = matchingTab
             suppressBottomNavCallback = false
-            binding.youQuickStrip.isVisible = (matchingTab == R.id.nav_you)
+            val isYou = (matchingTab == R.id.nav_you)
+            binding.youQuickStrip.isVisible = isYou
+            binding.btnSettings.isVisible = isYou
         } else if (!watch) {
             binding.youQuickStrip.visibility = View.GONE
+            binding.btnSettings.visibility = View.GONE
         }
 
         if (url.contains("accounts.google.com") && url.contains("disallowed_useragent", ignoreCase = true)) {
@@ -866,24 +938,101 @@ class MainActivity : AppCompatActivity() {
     private fun openSearchOverlay() {
         binding.searchOverlay.visibility = View.VISIBLE
         refreshRecentSearchChips()
+        val currentText = binding.etSearchInput.text?.toString().orEmpty()
+        binding.btnSearchClear.isVisible = currentText.isNotEmpty()
         binding.etSearchInput.requestFocus()
         val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
-        imm?.showSoftInput(binding.etSearchInput, InputMethodManager.SHOW_IMPLICIT)
+        imm?.showSoftInput(binding.etSearchInput, 0)
     }
 
     private fun closeSearchOverlay() {
+        searchSuggestJob?.cancel()
         binding.searchOverlay.visibility = View.GONE
+        binding.searchSuggestionsContainer.visibility = View.GONE
         val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
         imm?.hideSoftInputFromWindow(binding.etSearchInput.windowToken, 0)
     }
 
-    private fun submitSearchQuery() {
-        val query = binding.etSearchInput.text?.toString()?.trim().orEmpty()
+    private fun submitSearchQuery(overrideQuery: String? = null) {
+        val query = (overrideQuery ?: binding.etSearchInput.text?.toString()).orEmpty().trim()
         if (query.isEmpty()) return
+        binding.etSearchInput.setText(query)
         prefs.addSearchQuery(query)
         closeSearchOverlay()
+        binding.youQuickStrip.visibility = View.GONE
+        binding.btnSettings.visibility = View.GONE
         val encoded = Uri.encode(query)
         binding.webView.loadUrl("https://m.youtube.com/results?search_query=$encoded")
+    }
+
+    private fun fetchSearchSuggestions(rawQuery: String) {
+        searchSuggestJob?.cancel()
+        val q = rawQuery.trim()
+        if (q.length < 2) {
+            binding.searchSuggestionsContainer.removeAllViews()
+            binding.searchSuggestionsContainer.visibility = View.GONE
+            return
+        }
+        searchSuggestJob = lifecycleScope.launch {
+            delay(180L)
+            val suggestions = withContext(Dispatchers.IO) {
+                runCatching {
+                    val endpoint = "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=${Uri.encode(q)}"
+                    val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 4000
+                        readTimeout = 4000
+                    }
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    conn.disconnect()
+                    val rootArr = JSONArray(body)
+                    val listArr = rootArr.optJSONArray(1) ?: return@runCatching emptyList()
+                    buildList {
+                        for (i in 0 until minOf(6, listArr.length())) {
+                            val item = listArr.optString(i)
+                            if (item.isNotBlank()) add(item)
+                        }
+                    }
+                }.getOrDefault(emptyList())
+            }
+            renderSearchSuggestions(suggestions)
+        }
+    }
+
+    private fun renderSearchSuggestions(suggestions: List<String>) {
+        binding.searchSuggestionsContainer.removeAllViews()
+        if (suggestions.isEmpty() || !binding.searchOverlay.isVisible) {
+            binding.searchSuggestionsContainer.visibility = View.GONE
+            return
+        }
+        val textColor = ContextCompat.getColor(this, R.color.yt_text_primary)
+        for (item in suggestions) {
+            val row = TextView(this).apply {
+                text = item
+                setTextColor(textColor)
+                textSize = 14f
+                gravity = Gravity.CENTER_VERTICAL
+                minHeight = dpToPx(48)
+                setPadding(dpToPx(8), dpToPx(8), dpToPx(8), dpToPx(8))
+                setOnClickListener { submitSearchQuery(item) }
+            }
+            binding.searchSuggestionsContainer.addView(row)
+        }
+        binding.searchSuggestionsContainer.visibility = View.VISIBLE
+    }
+
+    private fun resolveYouTubeAppIntentUrl(rawUrl: String): String? {
+        return try {
+            if (rawUrl.startsWith("vnd.youtube:", ignoreCase = true)) {
+                val id = rawUrl.substringAfter("vnd.youtube:", "").substringBefore("?").trim('/')
+                if (id.isNotBlank()) return "https://m.youtube.com/watch?v=$id"
+            }
+            val parsed = Intent.parseUri(rawUrl, Intent.URI_INTENT_SCHEME)
+            val fallback = parsed.getStringExtra("browser_fallback_url")
+            if (!fallback.isNullOrBlank()) return fallback
+            parsed.dataString?.takeIf { it.startsWith("http://") || it.startsWith("https://") }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun refreshRecentSearchChips() {
@@ -1111,12 +1260,14 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 try {
                     val obj = JSONObject(jsonStr)
+                    val url = obj.optString("url", "")
                     val watch = obj.optBoolean("isWatchPage", false)
                     val playing = obj.optBoolean("isPlaying", false)
                     val videoId = obj.optString("videoId", "")
                     val title = obj.optString("title", "")
                     val channel = obj.optString("channel", "")
 
+                    val watchChanged = (watch != isWatchPage)
                     isWatchPage = watch
                     isVideoPlaying = playing
                     if (videoId.isNotBlank()) currentVideoId = videoId
@@ -1127,6 +1278,9 @@ class MainActivity : AppCompatActivity() {
                         lastMiniPlayerUrl = "https://m.youtube.com/watch?v=$videoId"
                         lastMiniPlayerTitle = currentVideoTitle
                         lastMiniPlayerChannel = currentVideoChannel
+                    }
+                    if (url.isNotBlank() && (watchChanged || !isInPictureInPictureMode)) {
+                        updateUrlUiState(url)
                     }
                     updatePipParamsIfSupported()
                     updateMiniPlayerIcon()

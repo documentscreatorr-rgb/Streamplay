@@ -69,17 +69,15 @@
       try {
         if (!window.__spAdBlockConfig.enabled) return response;
         const reqUrl = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
-        if (
-          reqUrl.includes('/youtubei/v1/player') ||
-          reqUrl.includes('/youtubei/v1/next') ||
-          reqUrl.includes('/youtubei/v1/browse')
-        ) {
+        if (reqUrl.includes('/youtubei/v1/player')) {
           const clone = response.clone();
           const contentType = clone.headers.get('content-type') || '';
           if (contentType.includes('application/json')) {
             const json = await clone.json();
             stripAdFields(json);
             const headers = new Headers(response.headers);
+            headers.delete('content-length');
+            headers.delete('content-encoding');
             return new Response(JSON.stringify(json), {
               status: response.status,
               statusText: response.statusText,

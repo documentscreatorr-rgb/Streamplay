@@ -233,6 +233,7 @@
     const isDirectNonBlob = src.startsWith('http://') || src.startsWith('https://');
 
     return {
+      url: url,
       isWatchPage: isWatchPage,
       isShorts: isShorts,
       isPlaying: !!(video && !video.paused && !video.ended && video.readyState > 1),
@@ -293,6 +294,7 @@
     try {
       const info = window.__spGetVideoDetails();
       const sig = [
+        info.url,
         info.isWatchPage,
         info.isPlaying,
         info.videoId,

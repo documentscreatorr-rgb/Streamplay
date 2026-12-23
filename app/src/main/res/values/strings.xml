@@ -40,7 +40,7 @@
     <string name="zoom_reset">Reset</string>
     <string name="zoom_percent_format">%1$d%%</string>
     <string name="volume_boost_format">Vol %1$d%%</string>
-    <string name="volume_boost_zone">Boost Zone (100%–200%)</string>
+    <string name="volume_boost_zone" formatted="false">Boost Zone (100%–200%)</string>
     <string name="pip_action_rewind">Rewind 10s</string>
     <string name="pip_action_play">Play</string>
     <string name="pip_action_pause">Pause</string>

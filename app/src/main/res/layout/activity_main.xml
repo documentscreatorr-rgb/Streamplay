@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/yt_background">
 
-    <!-- Top YouTube-style Header -->
+    <!-- Top StreamPlay Header -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="0dp"
@@ -22,10 +22,10 @@
 
         <ImageView
             android:id="@+id/ivLogo"
-            android:layout_width="32dp"
-            android:layout_height="24dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_play_logo" />
+            android:src="@drawable/ic_streamplay_badge" />
 
         <TextView
             android:id="@+id/tvAppTitle"
@@ -65,6 +65,7 @@
             android:src="@drawable/ic_search"
             app:tint="@color/yt_text_primary" />
 
+        <!-- Settings button appears in top bar when "You" tab is selected (matching YouTube) -->
         <ImageButton
             android:id="@+id/btnSettings"
             android:layout_width="48dp"
@@ -72,16 +73,17 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/settings_cd"
             android:src="@drawable/ic_settings"
+            android:visibility="gone"
             app:tint="@color/yt_text_primary" />
     </LinearLayout>
 
-    <!-- Native Search Overlay Bar with Erase Search History -->
+    <!-- Native Search Overlay Bar with Live Suggestions & Erase Search History -->
     <LinearLayout
         android:id="@+id/searchOverlay"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@color/yt_surface"
-        android:elevation="6dp"
+        android:elevation="8dp"
         android:orientation="vertical"
         android:paddingStart="8dp"
         android:paddingTop="6dp"
@@ -119,9 +121,20 @@
                 android:maxLines="1"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
+                android:singleLine="true"
                 android:textColor="@color/yt_text_primary"
                 android:textColorHint="@color/yt_text_secondary"
                 android:textSize="15sp" />
+
+            <ImageButton
+                android:id="@+id/btnSearchClear"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/close_cd"
+                android:src="@drawable/ic_close"
+                android:visibility="gone"
+                app:tint="@color/yt_text_secondary" />
 
             <ImageButton
                 android:id="@+id/btnSearchSubmit"
@@ -132,6 +145,16 @@
                 android:src="@drawable/ic_search"
                 app:tint="@color/yt_text_primary" />
         </LinearLayout>
+
+        <!-- Live Autocomplete Suggestions -->
+        <LinearLayout
+            android:id="@+id/searchSuggestionsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:visibility="gone" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -212,7 +235,7 @@
             android:textSize="12sp" />
     </LinearLayout>
 
-    <!-- Quick Strip Shown on "You" Tab -->
+    <!-- Quick Strip Shown inside "You" Window -->
     <HorizontalScrollView
         android:id="@+id/youQuickStrip"
         android:layout_width="0dp"
@@ -231,6 +254,20 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipYouSettings"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:minHeight="48dp"
+                android:text="@string/you_settings"
+                android:textColor="@color/yt_text_primary"
+                app:chipBackgroundColor="@color/yt_surface"
+                app:chipIcon="@drawable/ic_settings"
+                app:chipIconTint="@color/yt_text_primary"
+                app:chipStrokeWidth="0dp" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipYouDownloads"
@@ -265,25 +302,11 @@
                 style="@style/Widget.Material3.Chip.Assist"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
                 android:minHeight="48dp"
                 android:text="@string/you_playlists"
                 android:textColor="@color/yt_text_primary"
                 app:chipBackgroundColor="@color/yt_surface"
                 app:chipIcon="@drawable/ic_subscriptions"
-                app:chipIconTint="@color/yt_text_primary"
-                app:chipStrokeWidth="0dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipYouSettings"
-                style="@style/Widget.Material3.Chip.Assist"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/you_settings"
-                android:textColor="@color/yt_text_primary"
-                app:chipBackgroundColor="@color/yt_surface"
-                app:chipIcon="@drawable/ic_settings"
                 app:chipIconTint="@color/yt_text_primary"
                 app:chipStrokeWidth="0dp" />
         </LinearLayout>
@@ -532,10 +555,10 @@
 
         <ImageView
             android:id="@+id/ivMiniBadge"
-            android:layout_width="36dp"
-            android:layout_height="26dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:contentDescription="@string/mini_player_expand_cd"
-            android:src="@drawable/ic_play_logo" />
+            android:src="@drawable/ic_streamplay_badge" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -583,15 +606,15 @@
             app:tint="@color/yt_text_primary" />
     </LinearLayout>
 
-    <!-- Native YouTube Bottom Navigation Bar (Home, Shorts, Subscriptions center, You) -->
+    <!-- Native Bottom Navigation Bar (Home, Shorts, Subscriptions center, You) -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@color/yt_background"
         app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
-        app:itemIconTint="@color/yt_nav_active"
-        app:itemTextColor="@color/yt_nav_active"
+        app:itemIconTint="@color/bottom_nav_selector"
+        app:itemTextColor="@color/bottom_nav_selector"
         app:labelVisibilityMode="labeled"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
